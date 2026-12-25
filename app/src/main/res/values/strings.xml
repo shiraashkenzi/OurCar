@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">הרכב שלנו</string>
+    <style name="OurCarTheme" parent="android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:statusBarColor">#173D36</item>
+        <item name="android:navigationBarColor">#173D36</item>
+        <item name="android:windowBackground">#F4F6F3</item>
+        <item name="android:colorAccent">#527F65</item>
+    </style>
+</resources>

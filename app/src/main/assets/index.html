@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#173d36">
+  <meta name="description" content="ניהול הרכב המשותף של יאיר ויצחק">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="styles.css">
+  <title>הרכב שלנו</title>
+  <script defer src="config.js"></script>
+  <script defer src="model.js"></script>
+  <script defer src="store.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="header-inner">
+      <div class="brand"><span class="brand-icon" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20v-4l3-7h16l3 7v4M5 20h22v5h-4v-3H9v3H5zM5 16h22M10 19h2m8 0h2"/></svg></span><div><h1>הרכב שלנו</h1><span>יאיר ויצחק</span></div></div>
+      <div class="header-actions"><span id="mode" class="mode">טוען…</span><button id="logout" class="small-ghost" hidden>יציאה</button></div>
+    </div>
+  </header>
+  <main id="app" aria-live="polite"><div class="intro-card"><p>טוען את נתוני הרכב…</p></div></main>
+  <nav id="nav" class="bottom-nav" hidden aria-label="ניווט">
+    <button data-page="home"><span aria-hidden="true">⌂</span>ראשי</button>
+    <button data-page="history"><span aria-hidden="true">☷</span>היסטוריה</button>
+    <button data-page="settings"><span aria-hidden="true">⚙</span>ניהול</button>
+  </nav>
+  <dialog id="modal" aria-labelledby="modalTitle">
+    <form id="modalForm">
+      <div class="modal-header"><h2 id="modalTitle"></h2><button type="button" class="close" id="modalClose" aria-label="סגירה">×</button></div>
+      <div id="modalFields"></div>
+      <p id="modalError" class="error" role="alert" hidden></p>
+      <div class="form-actions"><button type="submit" class="primary" id="modalSubmit">שמירה</button><button type="button" class="secondary" id="modalCancel">ביטול</button></div>
+    </form>
+  </dialog>
+  <div id="toast" class="toast" role="status" hidden></div>
+  <template id="loginTemplate">
+    <section class="intro-card">
+      <span class="eyebrow">התחברות לחשבון</span>
+      <h2>ברוכים הבאים</h2>
+      <p>התחברו עם החשבון שהוגדר עבורכם. יאיר יכול לעדכן, ויצחק יכול לצפות.</p>
+      <form id="loginForm">
+        <label>כתובת מייל<input name="email" type="email" autocomplete="email" required dir="ltr"></label>
+        <label>סיסמה<input name="password" type="password" autocomplete="current-password" required dir="ltr"></label>
+        <p class="error" id="loginError" hidden role="alert"></p>
+        <button class="primary" type="submit">התחברות</button>
+        <button class="text-button" type="button" id="resetPassword">שכחתי סיסמה</button>
+      </form>
+    </section>
+  </template>
+</body>
+</html>
