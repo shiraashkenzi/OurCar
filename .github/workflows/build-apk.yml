@@ -20,6 +20,7 @@ jobs:
           gradle-version: '8.9'
       - name: Test business logic
         run: node --test tests/*.test.cjs
+      - uses: android-actions/setup-android@v4.0.4
       - name: Ensure Android SDK
         run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
       - name: Build signed debug APK
