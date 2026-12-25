@@ -13,11 +13,12 @@ import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.Toast;
 
-import androidx.webkit.WebViewAssetLoader;
 
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.ByteArrayOutputStream;
+import java.io.ByteArrayInputStream;
+import java.util.Collections;
 import org.json.JSONObject;
 import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
@@ -36,9 +37,6 @@ public final class MainActivity extends Activity {
         webView = new WebView(this);
         setContentView(webView);
 
-        final WebViewAssetLoader loader = new WebViewAssetLoader.Builder()
-            .addPathHandler("/assets/", new WebViewAssetLoader.AssetsPathHandler(this))
-            .build();
         WebSettings settings = webView.getSettings();
         settings.setJavaScriptEnabled(true);
         settings.setDomStorageEnabled(true);
@@ -50,7 +48,7 @@ public final class MainActivity extends Activity {
 
         webView.setWebViewClient(new WebViewClient() {
             @Override public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
-                return loader.shouldInterceptRequest(request.getUrl());
+                return serveAsset(request.getUrl());
             }
             private boolean blocked(Uri uri) {
                 return !("https".equals(uri.getScheme()) && LOCAL_HOST.equals(uri.getHost()) && uri.getPath() != null && uri.getPath().startsWith("/assets/"));
@@ -65,6 +63,36 @@ public final class MainActivity extends Activity {
         });
         webView.addJavascriptInterface(new LocalBridge(), "AndroidBridge");
         webView.loadUrl("https://" + LOCAL_HOST + "/assets/index.html");
+    }
+
+    private WebResourceResponse serveAsset(Uri uri) {
+        if (!"https".equals(uri.getScheme()) || !LOCAL_HOST.equals(uri.getHost()) ||
+            uri.getPath() == null || !uri.getPath().startsWith("/assets/")) {
+            return unavailable(403, "Forbidden");
+        }
+        String path = uri.getPath().substring("/assets/".length());
+        if (path.isEmpty() || path.contains("..") || path.startsWith("/")) {
+            return unavailable(404, "Not Found");
+        }
+        try {
+            String mime = "application/octet-stream";
+            if (path.endsWith(".html")) mime = "text/html";
+            else if (path.endsWith(".css")) mime = "text/css";
+            else if (path.endsWith(".js")) mime = "text/javascript";
+            else if (path.endsWith(".json")) mime = "application/json";
+            else if (path.endsWith(".webmanifest")) mime = "application/manifest+json";
+            else if (path.endsWith(".png")) mime = "image/png";
+            else if (path.endsWith(".svg")) mime = "image/svg+xml";
+            String encoding = mime.startsWith("image/") ? null : "UTF-8";
+            return new WebResourceResponse(mime, encoding, getAssets().open(path));
+        } catch (IOException e) {
+            return unavailable(404, "Not Found");
+        }
+    }
+
+    private WebResourceResponse unavailable(int status, String text) {
+        return new WebResourceResponse("text/plain", "UTF-8", status, text,
+                Collections.emptyMap(), new ByteArrayInputStream(text.getBytes(StandardCharsets.UTF_8)));
     }
 
     private final class LocalBridge {
